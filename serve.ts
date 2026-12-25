@@ -1,57 +1,51 @@
-// Server statis kecil untuk memainkan game/ secara lokal:
-//   node serve.ts [--port 8080]
-// Hanya melayani berkas di dalam game/, tanpa dependensi.
+// Kota Rempah — server statis sederhana untuk memainkan game lokal.
+// Jalankan: node serve.ts  lalu buka alamat yang tercetak di terminal.
 
-import { createReadStream, statSync } from 'node:fs';
 import { createServer } from 'node:http';
-import { extname, join, normalize, resolve, sep } from 'node:path';
+import { readFile } from 'node:fs/promises';
+import { dirname, extname, join, normalize } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-const root = resolve(fileURLToPath(new URL('./game', import.meta.url)));
-const args = process.argv.slice(2);
-const portArg = args.indexOf('--port');
-const port = portArg >= 0 && Number(args[portArg + 1]) > 0 ? Number(args[portArg + 1]) : 8080;
+const root = dirname(fileURLToPath(import.meta.url));
+const port = Number(process.env.PORT || 8080);
 
 const MIME: Record<string, string> = {
   '.html': 'text/html; charset=utf-8',
   '.js': 'text/javascript; charset=utf-8',
+  '.mjs': 'text/javascript; charset=utf-8',
   '.css': 'text/css; charset=utf-8',
   '.json': 'application/json; charset=utf-8',
-  '.png': 'image/png',
   '.jpg': 'image/jpeg',
+  '.jpeg': 'image/jpeg',
+  '.png': 'image/png',
   '.svg': 'image/svg+xml',
-  '.ico': 'image/x-icon',
+  '.md': 'text/markdown; charset=utf-8',
 };
 
-createServer((req, res) => {
-  let pathname: string;
+const server = createServer(async (req, res) => {
   try {
-    pathname = decodeURIComponent(new URL(req.url ?? '/', 'http://localhost').pathname);
+    const url = new URL(req.url || '/', 'http://localhost');
+    let pathname = decodeURIComponent(url.pathname);
+    if (pathname === '/') pathname = '/game/index.html';
+    const safe = normalize(pathname).replace(/^(\.\.[/\\])+/, '');
+    const filePath = join(root, safe);
+    if (!filePath.startsWith(root)) {
+      res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' });
+      res.end('403 Terlarang');
+      return;
+    }
+    const data = await readFile(filePath);
+    res.writeHead(200, {
+      'content-type': MIME[extname(filePath)] || 'application/octet-stream',
+      'cache-control': 'no-store',
+    });
+    res.end(data);
   } catch {
-    res.writeHead(400).end('bad request');
-    return;
+    res.writeHead(404, { 'content-type': 'text/plain; charset=utf-8' });
+    res.end('404 Tidak ditemukan');
   }
-  if (pathname.endsWith('/')) pathname += 'index.html';
-  const file = resolve(join(root, normalize(pathname)));
-  if (file !== root && !file.startsWith(root + sep)) {
-    res.writeHead(403).end('forbidden');
-    return;
-  }
-  let size: number;
-  try {
-    const stats = statSync(file);
-    if (!stats.isFile()) throw new Error('not a file');
-    size = stats.size;
-  } catch {
-    res.writeHead(404).end('not found');
-    return;
-  }
-  res.writeHead(200, {
-    'content-type': MIME[extname(file).toLowerCase()] ?? 'application/octet-stream',
-    'content-length': size,
-    'cache-control': 'no-store',
-  });
-  createReadStream(file).pipe(res);
-}).listen(port, '127.0.0.1', () => {
-  console.log(`KOTA REMPAH di http://localhost:${port}`);
+});
+
+server.listen(port, () => {
+  console.log(`Kota Rempah berjalan di http://localhost:${port}/`);
 });
