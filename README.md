@@ -1,8 +1,8 @@
 # Kota Rempah
 
-![make.fun bounty](https://make.fun/badge/best-open-world-game-20261224-0000.svg)
-![rank](https://make.fun/badge/ikoshn91/makefun-open-world-3/rank.svg)
-![reward](https://make.fun/badge/ikoshn91/makefun-open-world-3/reward.svg)
+[![make.fun bounty](https://make.fun/badge/best-open-world-game-20261224-0000.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
+[![rank](https://make.fun/badge/best-open-world-game-20261224-0000/ikoshn91/makefun-open-world-3/rank.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
+[![reward](https://make.fun/badge/best-open-world-game-20261224-0000/ikoshn91/makefun-open-world-3/reward.svg)](https://make.fun/bounty/best-open-world-game-20261224-0000)
 
 **Kota Rempah** adalah game open world kepulauan 2D top-down yang cerah dan
 super padat, dibuat untuk bounty [make.fun](https://make.fun)
